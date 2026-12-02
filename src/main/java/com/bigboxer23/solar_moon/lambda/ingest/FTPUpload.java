@@ -62,9 +62,11 @@ public class FTPUpload extends AbstractLambdaHandler implements RequestHandler<S
 			return null;
 		}
 		Optional<Date> dataDate = smaIngestComponent.getDateFromSMAS3Path(fileName);
-		if (!dataDate.map(date -> date.getTime() > System.currentTimeMillis() - TimeConstants.THIRTY_DAYS)
-				.orElse(true)) {
-			log.error(fileName + " data is too old (" + dataDate.get() + "), not importing...");
+		if (!isRecentEnoughToImport(dataDate)) {
+			log.error(fileName
+					+ " data is too old or has no parseable date ("
+					+ dataDate.map(Date::toString).orElse("unknown")
+					+ "), not importing...");
 			// TODO: delete as well
 			// delete(bucket, key);
 			after();
@@ -95,6 +97,15 @@ public class FTPUpload extends AbstractLambdaHandler implements RequestHandler<S
 		log.info("import completed " + fileName);
 		after();
 		return null;
+	}
+
+	/**
+	 * Files whose folder date can't be parsed are skipped rather than imported: re-importing old
+	 * data overwrites existing records, so an unknown date is treated as too old.
+	 */
+	protected static boolean isRecentEnoughToImport(Optional<Date> dataDate) {
+		return dataDate.map(date -> date.getTime() > System.currentTimeMillis() - TimeConstants.THIRTY_DAYS)
+				.orElse(false);
 	}
 
 	protected String getContent(byte[] zipFile) {

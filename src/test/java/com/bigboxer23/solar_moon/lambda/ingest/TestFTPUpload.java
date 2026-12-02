@@ -5,6 +5,9 @@ import static org.junit.jupiter.api.Assertions.*;
 import com.bigboxer23.solar_moon.IComponentRegistry;
 import com.bigboxer23.solar_moon.TestConstants;
 import com.bigboxer23.solar_moon.data.Customer;
+import com.bigboxer23.solar_moon.util.TimeConstants;
+import java.util.Date;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import software.amazon.awssdk.core.ResponseBytes;
 import software.amazon.awssdk.services.s3.model.GetObjectRequest;
@@ -47,5 +50,13 @@ public class TestFTPUpload implements IComponentRegistry, TestConstants {
 		assertFalse(ftpUpload
 				.getCustomerFromPath(customer.getAccessKey() + "invalid/blah/blah")
 				.isPresent());
+	}
+
+	@Test
+	public void isRecentEnoughToImport() {
+		assertTrue(FTPUpload.isRecentEnoughToImport(Optional.of(new Date())));
+		assertFalse(FTPUpload.isRecentEnoughToImport(
+				Optional.of(new Date(System.currentTimeMillis() - TimeConstants.THIRTY_DAYS - TimeConstants.DAY))));
+		assertFalse(FTPUpload.isRecentEnoughToImport(Optional.empty()));
 	}
 }
