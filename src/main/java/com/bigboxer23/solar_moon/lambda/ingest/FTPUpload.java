@@ -86,8 +86,13 @@ public class FTPUpload extends AbstractLambdaHandler implements RequestHandler<S
 			return null;
 		}
 		TransactionUtil.addDeviceId(null, null);
-		log.info("import completed, deleting " + fileName);
-		delete(bucket, key);
+		// Successfully imported files are kept on purpose; only bad keys and
+		// non-zip files are deleted above. ftp-solarmoonanalytics has a "Delete
+		// after 120 days" lifecycle rule (objects over 1 KB) that expires the zips.
+		// The zero-byte folder markers it leaves behind are removed weekly by
+		// ScheduledSMAS3Cleanup (SMAS3CleanupComponent.cleanupEmptyFTPS3Folders in
+		// solar-moon-common).
+		log.info("import completed " + fileName);
 		after();
 		return null;
 	}
