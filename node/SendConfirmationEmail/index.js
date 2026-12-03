@@ -1,4 +1,4 @@
-export const handler = async (event, context, callback) => {
+export const handler = async (event) => {
 	// Identify why was this function invoked
 	if(event.triggerSource === "CustomMessage_SignUp") {
 		console.log(event);
@@ -423,5 +423,5 @@ export const handler = async (event, context, callback) => {
 		event.response.emailMessage = message;
 	}
 	// Return to Amazon Cognito
-	callback(null, event);
+	return event;
 };
